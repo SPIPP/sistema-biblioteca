@@ -1,0 +1,125 @@
+<div class="modal d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title">
+          {{ esModificacion() ? 'Modificar Datos de la Persona..' : 'Adicionar Nueva Persona..' }}
+        </h5>
+        <button type="button" class="btn-close" (click)="cerrar.emit()"></button>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="onGuardar()">
+        <div class="modal-body">
+
+          @if (cargando()) {
+            <div class="text-center text-muted py-4">Cargando datos...</div>
+          } @else {
+
+            <div class="row mb-2 align-items-center">
+              <label class="col-4 col-form-label" for="cedula">Cédula:</label>
+              <div class="col-8">
+                <input id="cedula" type="text" class="form-control form-control-sm"
+                       maxlength="15" formControlName="cedula">
+              </div>
+            </div>
+
+            <div class="row mb-2 align-items-center">
+              <label class="col-4 col-form-label" for="nombre">Nombre:</label>
+              <div class="col-8">
+                <input id="nombre" type="text" class="form-control form-control-sm"
+                       maxlength="60" formControlName="nombre">
+              </div>
+            </div>
+
+            <div class="row mb-2 align-items-center">
+              <label class="col-4 col-form-label" for="ap">Ap. Paterno:</label>
+              <div class="col-8">
+                <input id="ap" type="text" class="form-control form-control-sm"
+                       maxlength="40" formControlName="ap">
+              </div>
+            </div>
+
+            <div class="row mb-2 align-items-center">
+              <label class="col-4 col-form-label" for="am">Ap. Materno:</label>
+              <div class="col-8">
+                <input id="am" type="text" class="form-control form-control-sm"
+                       maxlength="40" formControlName="am">
+              </div>
+            </div>
+
+            <div class="row mb-2 align-items-center">
+              <label class="col-4 col-form-label">Género:</label>
+              <div class="col-8 d-flex gap-3">
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" id="genero-m" value="M" formControlName="genero">
+                  <label class="form-check-label" for="genero-m">Masculino</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" id="genero-f" value="F" formControlName="genero">
+                  <label class="form-check-label" for="genero-f">Femenino</label>
+                </div>
+              </div>
+            </div>
+
+            <div class="row mb-3 align-items-center">
+              <label class="col-4 col-form-label" for="tipoper">Tipo Personal:</label>
+              <div class="col-8">
+                <select id="tipoper" class="form-select form-select-sm" formControlName="tipoper">
+                  <option value="">Seleccione...</option>
+                  <option value="A">Administrativo</option>
+                  <option value="P">Público</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="row mb-3 align-items-center">
+              <label class="col-4 col-form-label">Foto:</label>
+              <div class="col-8 d-flex align-items-center gap-2">
+                <img [src]="vistaPrevia()" class="rounded-circle flex-shrink-0" width="48" height="48"
+                     style="object-fit: cover;" alt="Vista previa de la foto"
+                     (error)="alFallarFoto($event)">
+                <div class="input-group input-group-sm">
+                  <input type="text" class="form-control" readonly
+                         [value]="nombreArchivo()" placeholder="Foto por defecto">
+                  <button type="button" class="btn btn-outline-secondary"
+                          (click)="selectorFoto.click()">Browse</button>
+                </div>
+                <input #selectorFoto type="file" class="d-none"
+                       accept=".png,.jpg,.jpeg" (change)="onFotoSeleccionada($event)">
+              </div>
+            </div>
+
+            <div class="border rounded">
+              <div class="d-flex justify-content-between align-items-center border-bottom bg-light px-2 py-1">
+                <span class="fw-semibold small">Número Telefónico</span>
+                <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2"
+                        title="Agregar teléfono" (click)="agregarTelefono()">+</button>
+              </div>
+              <div class="p-2">
+                @for (ctrl of telefonos.controls; track ctrl; let i = $index) {
+                  <div class="input-group input-group-sm mb-1">
+                    <input type="text" class="form-control" maxlength="20" [formControl]="ctrl">
+                    <button type="button" class="btn btn-outline-danger"
+                            title="Quitar teléfono" (click)="quitarTelefono(i)">✕</button>
+                  </div>
+                } @empty {
+                  <div class="text-muted small">Sin teléfonos. Use + para agregar.</div>
+                }
+              </div>
+            </div>
+
+          }
+        </div>
+
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-primary" [disabled]="cargando() || guardando()">
+            {{ esModificacion() ? 'Modificar' : 'Guardar' }}
+          </button>
+          <button type="button" class="btn btn-secondary" (click)="cerrar.emit()">Cancelar</button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+</div>

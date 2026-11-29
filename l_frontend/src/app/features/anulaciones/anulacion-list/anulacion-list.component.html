@@ -1,0 +1,115 @@
+<div class="card">
+  <div class="card-header fw-semibold">Anular Devoluciones</div>
+  <div class="card-body">
+
+    <div class="d-flex flex-wrap align-items-end gap-3 mb-3">
+      <div>
+        <label class="form-label mb-0 small" for="anu-desde">Fecha Inicio:</label>
+        <input id="anu-desde" type="date" class="form-control form-control-sm"
+               [ngModel]="desde" (ngModelChange)="onCambioFecha('desde', $event)">
+      </div>
+
+      <div>
+        <label class="form-label mb-0 small" for="anu-hasta">Fecha Fin:</label>
+        <input id="anu-hasta" type="date" class="form-control form-control-sm"
+               [ngModel]="hasta" (ngModelChange)="onCambioFecha('hasta', $event)">
+      </div>
+
+      <div>
+        <label class="form-label mb-0 small" for="anu-estudiante">Estudiante:</label>
+        <input id="anu-estudiante" type="text" class="form-control form-control-sm"
+               placeholder="Nombre o apellido + Enter"
+               [(ngModel)]="estudiante" (keyup.enter)="buscar()">
+      </div>
+
+      <div class="d-flex gap-3 pb-1 ms-auto">
+        @for (opcion of opcionesEstado; track opcion.valor) {
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="estadoAnulacion"
+                   [id]="'anu-estado-' + opcion.valor" [value]="opcion.valor"
+                   [ngModel]="estado" (ngModelChange)="onCambioEstado($event)">
+            <label class="form-check-label" [attr.for]="'anu-estado-' + opcion.valor">{{ opcion.etiqueta }}</label>
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-sm table-hover align-middle text-center mb-2">
+        <thead class="table-light">
+          <tr>
+            <th>#</th>
+            <th>Cod.Dev.</th>
+            <th>Fecha</th>
+            <th class="text-start">Estudiante</th>
+            <th>Cod.Pres.</th>
+            <th>Estado</th>
+            <th>B</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (devoluciones(); as r) {
+            @for (v of r.contenido; track v.codd) {
+              <tr>
+                <td>
+                  <input class="form-check-input" type="radio" name="devolucionSeleccionada"
+                         [checked]="devolucionSeleccionada()?.codd === v.codd"
+                         (change)="onSeleccionar(v)">
+                </td>
+                <td>{{ v.codd }}</td>
+                <td>{{ v.fecha | date: 'dd/MM/yyyy' }}</td>
+                <td class="text-start">{{ v.estudiante }}</td>
+                <td>{{ v.codp }}</td>
+                <td>
+                  <img [src]="v.estado === 1 ? iconos.estadoActivo : iconos.estadoBaja"
+                       [title]="v.estado === 1 ? 'Activo' : 'Baja'" class="icono" alt="Estado">
+                </td>
+                <td>
+                  @if (v.estado === 1) {
+                    <button type="button" class="btn btn-link p-0 border-0" title="Anular devolución"
+                            (click)="onAnular(v)">
+                      <img [src]="iconos.eliminar" class="icono" alt="Anular devolución">
+                    </button>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="7" class="text-muted py-3">No se encontraron devoluciones</td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (devoluciones(); as r) {
+      <app-paginador [pagina]="r.pagina" [totalPaginas]="r.totalPaginas" (cambio)="irAPagina($event)" />
+    }
+
+    <div class="fw-bold mt-4 mb-2" style="letter-spacing: 0.3em;">DETALLE DE DEVOLUCIONES:</div>
+
+    <div class="table-responsive" style="max-width: 520px;">
+      <table class="table table-sm align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th class="text-center">Titulo Ejemplar</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (d of detalle(); track d.codinv) {
+            <tr>
+              <td>{{ d.titulo }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td class="text-muted text-center py-3">
+                {{ devolucionSeleccionada() ? 'La devolución no tiene ejemplares' : 'Seleccione una devolución' }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

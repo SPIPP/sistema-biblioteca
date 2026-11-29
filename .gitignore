@@ -1,0 +1,12 @@
+# Backend
+target/
+.idea/
+*.iml
+.vscode/
+l-backend/uploads/
+l-backend/src/main/resources/application.properties
+
+# Frontend
+node_modules/
+dist/
+.angular/

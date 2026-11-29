@@ -1,0 +1,25 @@
+<div class="modal d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5); z-index: 1060;">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+
+      <div class="modal-body">
+        <label class="form-label fw-semibold">Documento Digital:</label>
+        <div class="input-group">
+          <input type="text" class="form-control" readonly
+                 [value]="nombreArchivo()" placeholder="Seleccione un archivo PDF">
+          <button type="button" class="btn btn-outline-secondary"
+                  (click)="selectorDocumento.click()">Browse</button>
+        </div>
+        <input #selectorDocumento type="file" class="d-none"
+               accept=".pdf,application/pdf" (change)="onSeleccionado($event)">
+        <div class="text-muted small mt-1">Solo archivos PDF de hasta 20 MB.</div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" (click)="onAceptar()">Aceptar</button>
+        <button type="button" class="btn btn-secondary" (click)="cerrar.emit()">Cancelar</button>
+      </div>
+
+    </div>
+  </div>
+</div>

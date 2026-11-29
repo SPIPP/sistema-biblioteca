@@ -1,0 +1,3 @@
+.proceso::first-letter {
+  text-transform: uppercase;
+}

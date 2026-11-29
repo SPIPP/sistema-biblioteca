@@ -1,0 +1,61 @@
+<div class="modal d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title">
+          {{ esModificacion() ? 'Modificar Datos de Acceso..' : 'Asignar Datos de Acceso..' }}
+        </h5>
+        <button type="button" class="btn-close" (click)="cerrar.emit()"></button>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="onGuardar()" autocomplete="off">
+        <div class="modal-body">
+
+          @if (cargando()) {
+            <div class="text-center text-muted py-4">Cargando datos...</div>
+          } @else {
+
+            <div class="border rounded bg-light px-3 py-2 mb-3">
+              <div class="text-muted small">Datos de la persona</div>
+              <div class="fw-semibold">{{ datosPersona() }}</div>
+            </div>
+
+            <div class="row mb-2 align-items-center">
+              <label class="col-5 col-form-label" for="acceso-login">Nombre del Usuario:</label>
+              <div class="col-7">
+                <input id="acceso-login" type="text" class="form-control form-control-sm"
+                       maxlength="15" autocomplete="off" formControlName="login">
+              </div>
+            </div>
+
+            <div class="row mb-2 align-items-center">
+              <label class="col-5 col-form-label" for="acceso-password">Password:</label>
+              <div class="col-7">
+                <input id="acceso-password" type="password" class="form-control form-control-sm"
+                       maxlength="72" autocomplete="new-password" formControlName="password">
+              </div>
+            </div>
+
+            <div class="row mb-2 align-items-center">
+              <label class="col-5 col-form-label" for="acceso-repetir">Repetir Password:</label>
+              <div class="col-7">
+                <input id="acceso-repetir" type="password" class="form-control form-control-sm"
+                       maxlength="72" autocomplete="new-password" formControlName="repetir">
+              </div>
+            </div>
+
+          }
+        </div>
+
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-primary" [disabled]="cargando() || guardando()">
+            {{ esModificacion() ? 'Modificar' : 'Guardar' }}
+          </button>
+          <button type="button" class="btn btn-secondary" (click)="cerrar.emit()">Cancelar</button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+</div>

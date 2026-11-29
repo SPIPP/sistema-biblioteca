@@ -1,0 +1,51 @@
+@if (persona(); as p) {
+  <div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <span class="fw-semibold">Datos de la Persona</span>
+      <div class="d-flex gap-2 no-imprimir">
+        <button type="button" class="btn btn-primary btn-sm" (click)="imprimir()">Imprimir</button>
+        <a class="btn btn-secondary btn-sm" routerLink="/per">Volver</a>
+      </div>
+    </div>
+
+    <div class="card-body">
+      <div class="row">
+        <div class="col-md-3 text-center mb-3">
+          <img [src]="urlFoto(p.foto)" width="140" height="140" class="rounded"
+               style="object-fit: cover;" alt="Foto" (error)="alFallarFoto($event)">
+        </div>
+
+        <div class="col-md-9">
+          <dl class="row mb-0">
+            <dt class="col-sm-4">Cédula:</dt>
+            <dd class="col-sm-8">{{ p.cedula ?? 'Sin cédula' }}</dd>
+
+            <dt class="col-sm-4">Nombre:</dt>
+            <dd class="col-sm-8">{{ nombreCompleto(p) }}</dd>
+
+            <dt class="col-sm-4">Género:</dt>
+            <dd class="col-sm-8">{{ etiquetaGenero(p.genero) }}</dd>
+
+            <dt class="col-sm-4">Tipo Personal:</dt>
+            <dd class="col-sm-8">{{ etiquetaTipo(p.tipoper) }}</dd>
+
+            <dt class="col-sm-4">Estado:</dt>
+            <dd class="col-sm-8">{{ p.estado === 1 ? 'Activo' : 'Dado de baja' }}</dd>
+
+            <dt class="col-sm-4">Teléfonos:</dt>
+            <dd class="col-sm-8">
+              @for (telefono of p.telefonos; track telefono) {
+                <div>{{ telefono }}</div>
+              } @empty {
+                Sin teléfonos
+              }
+            </dd>
+
+            <dt class="col-sm-4">Usuario de acceso:</dt>
+            <dd class="col-sm-8">{{ p.login ?? 'Sin clave de acceso' }}</dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </div>
+}

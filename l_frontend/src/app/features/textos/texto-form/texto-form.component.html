@@ -1,0 +1,153 @@
+<div class="modal d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title">
+          {{ esModificacion() ? 'Modificar Datos del Texto ..' : 'Adicionar Nuevo Texto ..' }}
+        </h5>
+        <button type="button" class="btn-close" (click)="cerrar.emit()"></button>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="onGuardar()" autocomplete="off">
+        <div class="modal-body">
+
+          @if (cargando()) {
+            <div class="text-center text-muted py-4">Cargando datos...</div>
+          } @else {
+
+            <div class="mb-2">
+              <label class="form-label mb-0 small" for="texto-titulo">Título:</label>
+              <input id="texto-titulo" type="text" class="form-control form-control-sm"
+                     maxlength="150" formControlName="titulo">
+            </div>
+
+            <div class="row g-2 mb-2">
+              <div class="col-md-6">
+                <label class="form-label mb-0 small" for="texto-isbn">ISBN:</label>
+                <input id="texto-isbn" type="text" class="form-control form-control-sm"
+                       maxlength="20" formControlName="isbn">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label mb-0 small" for="texto-edicion">Edición:</label>
+                <input id="texto-edicion" type="number" min="1" class="form-control form-control-sm"
+                       formControlName="edicion">
+              </div>
+            </div>
+
+            <div class="row g-2 mb-2">
+              <div class="col-md-6">
+                <label class="form-label mb-0 small" for="texto-fecha">Fecha Pub.:</label>
+                <input id="texto-fecha" type="date" class="form-control form-control-sm"
+                       formControlName="fechapub">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label mb-0 small" for="texto-area">Área:</label>
+                <select id="texto-area" class="form-select form-select-sm" formControlName="coda">
+                  <option [ngValue]="0">Áreas ..</option>
+                  @for (a of areasDisponibles(); track a.coda) {
+                    <option [ngValue]="a.coda">{{ a.nombre }}{{ a.estado === 0 ? ' (baja)' : '' }}</option>
+                  }
+                </select>
+              </div>
+            </div>
+
+            <div class="row g-2 mb-2">
+              <div class="col-md-6">
+                <label class="form-label mb-0 small" for="texto-editorial">Editorial:</label>
+                <select id="texto-editorial" class="form-select form-select-sm" formControlName="code">
+                  <option [ngValue]="0">Editoriales ..</option>
+                  @for (e of editorialesDisponibles(); track e.code) {
+                    <option [ngValue]="e.code">{{ e.nombre }}{{ e.estado === 0 ? ' (baja)' : '' }}</option>
+                  }
+                </select>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label mb-0 small">Tipo:</label>
+                <div class="d-flex gap-3">
+                  <div class="form-check">
+                    <input class="form-check-input" type="radio" id="texto-formato-impreso"
+                           value="impreso" formControlName="formato"
+                           [attr.disabled]="tipoImpreso() ? null : ''"
+                           (change)="onElegirFormato('impreso')">
+                    <label class="form-check-label" for="texto-formato-impreso">Impreso</label>
+                  </div>
+                  <div class="form-check">
+                    <input class="form-check-input" type="radio" id="texto-formato-digital"
+                           value="digital" formControlName="formato"
+                           [attr.disabled]="tipoDigital() ? null : ''"
+                           (change)="onElegirFormato('digital')">
+                    <label class="form-check-label" for="texto-formato-digital">Digital</label>
+                  </div>
+                </div>
+
+                @if (!tipoImpreso()) {
+                  <div class="text-danger small">No hay un tipo activo sin documento. Créelo en Tipos de texto.</div>
+                }
+                @if (!tipoDigital()) {
+                  <div class="text-danger small">No hay un tipo activo con documento. Créelo en Tipos de texto.</div>
+                }
+
+                @if (tipoElegido()?.conDocumento) {
+                  <div class="small mt-1">
+                    <span class="text-muted">Documento:</span> {{ nombreDocumento() }}
+                    <button type="button" class="btn btn-outline-primary btn-sm py-0 ms-1"
+                            (click)="mostrarDocumento.set(true)">
+                      {{ tieneDocumento() ? 'Cambiar' : 'Subir' }}
+                    </button>
+                  </div>
+                }
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label mb-0 small" for="texto-resumen">Resumen:</label>
+              <textarea id="texto-resumen" class="form-control form-control-sm" rows="3"
+                        maxlength="1000" formControlName="resumen"></textarea>
+            </div>
+
+            <div class="border rounded">
+              <div class="d-flex justify-content-between align-items-center border-bottom bg-light px-2 py-1">
+                <span class="fw-semibold small">Autores</span>
+                <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2"
+                        title="Agregar autores" (click)="mostrarSelectorAutores.set(true)">+</button>
+              </div>
+              <div class="p-2">
+                @for (autor of autores(); track autor.coda) {
+                  <div class="d-flex justify-content-between align-items-center border-bottom py-1">
+                    <span>{{ autor.apellidosNombres }}</span>
+                    <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2"
+                            title="Quitar autor" (click)="quitarAutor(autor.coda)">✕</button>
+                  </div>
+                } @empty {
+                  <div class="text-muted small">Sin autores. Use + para agregar.</div>
+                }
+              </div>
+            </div>
+
+          }
+        </div>
+
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-primary" [disabled]="cargando() || guardando()">
+            {{ esModificacion() ? 'Modificar' : 'Guardar' }}
+          </button>
+          <button type="button" class="btn btn-secondary" (click)="cerrar.emit()">Cancelar</button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+</div>
+
+@if (mostrarSelectorAutores()) {
+  <app-autor-selector [yaAgregados]="codasAutores()"
+                      (agregado)="onAutorAgregado($event)"
+                      (cerrar)="mostrarSelectorAutores.set(false)" />
+}
+
+@if (mostrarDocumento()) {
+  <app-documento-digital (elegido)="onDocumentoElegido($event)"
+                         (cerrar)="onDocumentoCancelado()" />
+}

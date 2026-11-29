@@ -1,0 +1,21 @@
+/* You can add global styles to this file, and also import other style files */
+/* Al imprimir, se ocultan el menú, la cabecera y los botones: solo queda la ficha */
+@media print {
+  app-header,
+  app-toast,
+  aside,
+  .no-imprimir {
+    display: none !important;
+  }
+}
+
+/* Tamaños de los íconos de las tablas (los usan todas las pantallas) */
+.icono {
+  width: 24px;
+  height: 24px;
+}
+
+.icono-grande {
+  width: 40px;
+  height: 40px;
+}

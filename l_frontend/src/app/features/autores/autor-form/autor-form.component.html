@@ -1,0 +1,67 @@
+<div class="modal d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title">
+          {{ esModificacion() ? 'Modificar Datos del Autor..' : 'Adicionar Nuevo Autor..' }}
+        </h5>
+        <button type="button" class="btn-close" (click)="cerrar.emit()"></button>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="onGuardar()" autocomplete="off">
+        <div class="modal-body">
+
+          <div class="row mb-2 align-items-center">
+            <label class="col-4 col-form-label" for="autor-nombre">Nombre:</label>
+            <div class="col-8">
+              <input id="autor-nombre" type="text" class="form-control form-control-sm"
+                     maxlength="60" formControlName="nombre">
+            </div>
+          </div>
+
+          <div class="row mb-2 align-items-center">
+            <label class="col-4 col-form-label" for="autor-ap">Ap. Paterno:</label>
+            <div class="col-8">
+              <input id="autor-ap" type="text" class="form-control form-control-sm"
+                     maxlength="40" formControlName="ap">
+            </div>
+          </div>
+
+          <div class="row mb-2 align-items-center">
+            <label class="col-4 col-form-label" for="autor-am">Ap. Materno:</label>
+            <div class="col-8">
+              <input id="autor-am" type="text" class="form-control form-control-sm"
+                     maxlength="40" formControlName="am">
+            </div>
+          </div>
+
+          <div class="row align-items-center">
+            <label class="col-4 col-form-label">Género:</label>
+            <div class="col-8 d-flex gap-3">
+              <div class="form-check">
+                <input class="form-check-input" type="radio" id="autor-genero-m" value="M"
+                       formControlName="genero">
+                <label class="form-check-label" for="autor-genero-m">Masculino</label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="radio" id="autor-genero-f" value="F"
+                       formControlName="genero">
+                <label class="form-check-label" for="autor-genero-f">Femenino</label>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-primary" [disabled]="guardando()">
+            {{ esModificacion() ? 'Modificar' : 'Guardar' }}
+          </button>
+          <button type="button" class="btn btn-secondary" (click)="cerrar.emit()">Cancelar</button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+</div>

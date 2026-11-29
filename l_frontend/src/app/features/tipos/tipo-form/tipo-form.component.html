@@ -1,0 +1,46 @@
+<div class="modal d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title">
+          {{ esModificacion() ? 'Modificar Datos del Tipo..' : 'Adicionar Tipos..' }}
+        </h5>
+        <button type="button" class="btn-close" (click)="cerrar.emit()"></button>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="onGuardar()" autocomplete="off">
+        <div class="modal-body">
+
+          <div class="row mb-3 align-items-center">
+            <label class="col-4 col-form-label" for="nombre-tipo">Nombre del Tipo:</label>
+            <div class="col-8">
+              <input id="nombre-tipo" type="text" class="form-control form-control-sm"
+                     maxlength="40" formControlName="nombre">
+            </div>
+          </div>
+
+          <div class="row align-items-center">
+            <label class="col-4 col-form-label" for="con-documento">Con Documento:</label>
+            <div class="col-8">
+              <div class="form-check mb-0">
+                <input id="con-documento" class="form-check-input" type="checkbox"
+                       formControlName="conDocumento">
+              </div>
+              <div class="text-muted small">Marque si este tipo requiere subir un documento digital.</div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-primary" [disabled]="guardando()">
+            {{ esModificacion() ? 'Modificar' : 'Guardar' }}
+          </button>
+          <button type="button" class="btn btn-secondary" (click)="cerrar.emit()">Cancelar</button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+</div>

@@ -1,0 +1,117 @@
+<div class="modal d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title">Nuevo Préstamo ..</h5>
+        <button type="button" class="btn-close" (click)="cerrar.emit()"></button>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="onGuardar()" autocomplete="off" class="d-contents">
+        <div class="modal-body">
+
+          <div class="row align-items-center mb-2">
+            <label class="col-4 col-form-label" for="pre-fecha">Fecha:</label>
+            <div class="col-8">
+              <input id="pre-fecha" type="date" class="form-control form-control-sm" formControlName="fecha">
+            </div>
+          </div>
+
+          <div class="row align-items-center mb-2">
+            <label class="col-4 col-form-label" for="pre-fini">Fecha Inicio:</label>
+            <div class="col-8">
+              <input id="pre-fini" type="date" class="form-control form-control-sm" formControlName="fini">
+            </div>
+          </div>
+
+          <div class="row align-items-center mb-2">
+            <label class="col-4 col-form-label" for="pre-ffin">Fecha Fin:</label>
+            <div class="col-8">
+              <input id="pre-ffin" type="date" class="form-control form-control-sm" formControlName="ffin">
+            </div>
+          </div>
+
+          <div class="row align-items-center mb-2">
+            <span class="col-4 col-form-label">Tipo Préstamo:</span>
+            <div class="col-8 d-flex gap-4">
+              <div class="form-check">
+                <input id="pre-tipo-1" class="form-check-input" type="radio" formControlName="tipopres" [value]="1">
+                <label class="form-check-label" for="pre-tipo-1">En Sala</label>
+              </div>
+              <div class="form-check">
+                <input id="pre-tipo-2" class="form-check-input" type="radio" formControlName="tipopres" [value]="2">
+                <label class="form-check-label" for="pre-tipo-2">Domicilio</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="row align-items-center mb-3">
+            <label class="col-4 col-form-label" for="pre-ci">Estudiante:</label>
+            <div class="col-8">
+              <select id="pre-ci" class="form-select form-select-sm" formControlName="ci">
+                <option value="">Seleccionar Estudiante</option>
+                @for (e of opciones()?.estudiantes ?? []; track e.ci) {
+                  <option [value]="e.ci">{{ e.nombre }} ({{ e.ci }})</option>
+                }
+              </select>
+            </div>
+          </div>
+
+          <div class="fw-semibold mb-1">DETALLE EJEMPLARES:</div>
+          <div style="max-height: 240px; overflow-y: auto;">
+            <table class="table table-sm table-bordered align-middle text-center mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th style="width: 60px;">#</th>
+                  <th style="width: 100px;">Cod.Inv.</th>
+                  <th>Titulo Ejemplar</th>
+                  <th style="width: 60px;">B</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (codinv of filas(); track $index) {
+                  <tr>
+                    <td>
+                      @if ($last) {
+                        <button type="button" class="btn btn-link p-0 border-0" title="Adicionar ejemplar"
+                                (click)="agregarFila()">
+                          <img [src]="iconos.agregarFila" class="icono" alt="Adicionar ejemplar">
+                        </button>
+                      } @else {
+                        {{ $index + 1 }}
+                      }
+                    </td>
+                    <td>{{ codinv }}</td>
+                    <td>
+                      <select class="form-select form-select-sm"
+                              [ngModel]="codinv" [ngModelOptions]="{ standalone: true }"
+                              (ngModelChange)="onSeleccionarEjemplar($index, $event)">
+                        <option [ngValue]="null">Seleccionar ejemplar</option>
+                        @for (e of ejemplaresDisponibles($index); track e.codinv) {
+                          <option [ngValue]="e.codinv">{{ e.titulo }} (Inv. {{ e.codinv }})</option>
+                        }
+                      </select>
+                    </td>
+                    <td>
+                      <button type="button" class="btn btn-link p-0 border-0" title="Quitar ejemplar"
+                              (click)="eliminarFila($index)">
+                        <img [src]="iconos.quitarFila" class="icono" alt="Quitar ejemplar">
+                      </button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+        </div>
+
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-primary" [disabled]="guardando() || !opciones()">Guardar</button>
+          <button type="button" class="btn btn-secondary" (click)="cerrar.emit()">Cancelar</button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+</div>

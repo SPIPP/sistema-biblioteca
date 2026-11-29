@@ -1,0 +1,98 @@
+<div class="card">
+  <div class="card-header fw-semibold">Gestión de Editoriales</div>
+  <div class="card-body">
+
+    <div class="d-flex flex-wrap align-items-end gap-3 mb-3">
+      <div>
+        <label class="form-label mb-0 small" for="filtro-editorial">Filtro:</label>
+        <input id="filtro-editorial" type="text" class="form-control form-control-sm"
+               placeholder="Nombre de la editorial"
+               [(ngModel)]="filtro" (keyup.enter)="buscar()">
+      </div>
+
+      <div class="d-flex gap-3 pb-1">
+        @for (opcion of opcionesEstado; track opcion.valor) {
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="estadoFiltroEditorial"
+                   [id]="'editorial-estado-' + opcion.valor" [value]="opcion.valor"
+                   [ngModel]="estadoFiltro" (ngModelChange)="onCambioEstado($event)">
+            <label class="form-check-label" [attr.for]="'editorial-estado-' + opcion.valor">{{ opcion.etiqueta }}</label>
+          </div>
+        }
+      </div>
+
+      <div class="ms-auto text-center">
+        <button type="button" class="btn btn-link p-0 border-0" title="Nueva Editorial" (click)="onNueva()">
+          <img [src]="iconos.nuevo" class="icono-grande" alt="Nueva Editorial">
+        </button>
+        <div class="small">Nueva Editorial</div>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-sm table-hover align-middle text-center mb-2">
+        <thead class="table-light">
+          <tr>
+            <th>N°</th>
+            <th class="text-start">Nombre de la Editorial</th>
+            <th>Estado</th>
+            <th>M</th>
+            <th>B</th>
+            <th>H</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (resultado(); as r) {
+            @for (e of r.contenido; track e.code; let i = $index) {
+              <tr>
+                <td class="text-muted">{{ r.pagina * r.tamanoPagina + i + 1 }}</td>
+                <td class="text-start">{{ e.nombre }}</td>
+                <td>
+                  <img [src]="e.estado === 1 ? iconos.estadoActivo : iconos.estadoBaja"
+                       [title]="e.estado === 1 ? 'Activa' : 'Baja'" class="icono" alt="Estado">
+                </td>
+                <td>
+                  <button type="button" class="btn btn-link p-0 border-0" title="Modificar"
+                          (click)="onModificar(e)">
+                    <img [src]="iconos.modificar" class="icono" alt="Modificar">
+                  </button>
+                </td>
+                <td>
+                  @if (e.estado === 1) {
+                    <button type="button" class="btn btn-link p-0 border-0" title="Eliminar"
+                            (click)="onEliminar(e)">
+                      <img [src]="iconos.eliminar" class="icono" alt="Eliminar">
+                    </button>
+                  }
+                </td>
+                <td>
+                  @if (e.estado === 0) {
+                    <button type="button" class="btn btn-link p-0 border-0" title="Habilitar"
+                            (click)="onHabilitar(e)">
+                      <img [src]="iconos.habilitar" class="icono" alt="Habilitar">
+                    </button>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6" class="text-muted py-3">No se encontraron editoriales</td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (resultado(); as r) {
+      <app-paginador [pagina]="r.pagina" [totalPaginas]="r.totalPaginas" (cambio)="irAPagina($event)" />
+    }
+
+  </div>
+</div>
+
+@if (formularioAbierto()) {
+  <app-editorial-form [editorial]="editorialEditando()"
+                      (cerrar)="cerrarFormulario()"
+                      (guardado)="alGuardar()" />
+}

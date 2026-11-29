@@ -1,0 +1,59 @@
+<nav class="navbar navbar-light bg-white border-bottom px-3 d-flex justify-content-between">
+  <div class="d-flex align-items-center gap-3">
+    <button type="button" class="navbar-toggler"
+            (click)="navegacion.alternarSidebar()"
+            aria-label="Mostrar u ocultar el menú principal">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <a class="navbar-brand m-0 p-0" routerLink="/">
+      <img src="images/logo.svg" alt="Logo de la biblioteca" height="40">
+    </a>
+  </div>
+
+  <span class="fw-semibold">{{ fecha() }}</span>
+
+  <div class="d-flex align-items-center gap-2">
+    @if (authService.estaAutenticado() && navegacion.roles().length > 0) {
+      <select class="form-select form-select-sm" style="width: auto;"
+              [ngModel]="navegacion.rolSeleccionado()"
+              (ngModelChange)="navegacion.seleccionarRol($event)">
+        @for (rol of navegacion.roles(); track rol.codr) {
+          <option [ngValue]="rol.codr">{{ rol.nombre }}</option>
+        }
+      </select>
+    }
+
+    <div class="dropdown">
+      <button type="button" class="btn btn-link p-0 border-0" data-bs-toggle="dropdown"
+              aria-label="Opciones del usuario">
+        <img [src]="fotoUsuario()" class="rounded-circle" width="40" height="40"
+             style="object-fit: cover;" alt="Usuario" (error)="alFallarFoto($event)">
+      </button>
+
+      <div class="dropdown-menu dropdown-menu-end p-3 text-center" style="min-width: 220px;">
+        <div class="position-relative overflow-hidden rounded d-inline-block mb-2">
+          <img [src]="fotoUsuario()" width="120" height="120"
+               style="object-fit: cover; display: block;" alt="Foto del usuario"
+               (error)="alFallarFoto($event)">
+          @if (authService.estaAutenticado()) {
+            <button type="button"
+                    class="btn btn-dark btn-sm w-100 rounded-0 position-absolute bottom-0 start-0 py-0 opacity-75"
+                    (click)="mostrarCambiarFoto.set(true)">Cambiar foto</button>
+          }
+        </div>
+
+        <div class="fw-semibold mb-2">{{ nombreMostrado() }}</div>
+        <button class="btn btn-primary w-100" (click)="onClickConectar()">
+          {{ authService.estaAutenticado() ? 'Desconectar' : 'Conectarse' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<app-login [visible]="mostrarLogin()" (cerrar)="mostrarLogin.set(false)" />
+
+@if (mostrarCambiarFoto()) {
+  <app-cambiar-foto (cerrar)="mostrarCambiarFoto.set(false)" />
+}

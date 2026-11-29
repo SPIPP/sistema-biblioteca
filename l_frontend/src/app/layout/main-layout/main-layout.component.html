@@ -1,0 +1,15 @@
+<app-header></app-header>
+<app-toast />
+<app-confirm-modal />
+
+<div class="d-flex">
+  <aside class="border-end p-2"
+         [class.d-none]="!navegacion.sidebarVisible()"
+         style="width: 220px; min-height: calc(100vh - 56px);">
+    <app-sidebar />
+  </aside>
+
+  <main class="flex-grow-1 p-3">
+    <router-outlet></router-outlet>
+  </main>
+</div>

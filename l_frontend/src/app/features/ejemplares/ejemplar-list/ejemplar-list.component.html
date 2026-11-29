@@ -1,0 +1,197 @@
+<div class="card">
+  <div class="card-header fw-semibold">Gestión Ejemplares</div>
+  <div class="card-body">
+
+    <div class="d-flex flex-wrap align-items-end gap-3 mb-3">
+      <div>
+        <label class="form-label mb-0 small" for="filtro-ejemplar">Filtro:</label>
+        <input id="filtro-ejemplar" type="text" class="form-control form-control-sm"
+               placeholder="Título o autor + Enter"
+               [(ngModel)]="filtro" (keyup.enter)="buscarTextos()">
+      </div>
+
+      <div>
+        <label class="form-label mb-0 small" for="editorial-ejemplar">Editorial:</label>
+        <select id="editorial-ejemplar" class="form-select form-select-sm" style="max-width: 200px;"
+                [ngModel]="code" (ngModelChange)="onCambioEditorial($event)">
+          <option [ngValue]="0">Editoriales..</option>
+          @for (e of opciones()?.editoriales ?? []; track e.code) {
+            <option [ngValue]="e.code">{{ e.nombre }}{{ e.estado === 0 ? ' (baja)' : '' }}</option>
+          }
+        </select>
+      </div>
+
+      <div>
+        <label class="form-label mb-0 small" for="area-ejemplar">Áreas:</label>
+        <select id="area-ejemplar" class="form-select form-select-sm" style="max-width: 200px;"
+                [ngModel]="coda" (ngModelChange)="onCambioArea($event)">
+          <option [ngValue]="0">Áreas ..</option>
+          @for (a of opciones()?.areas ?? []; track a.coda) {
+            <option [ngValue]="a.coda">{{ a.nombre }}{{ a.estado === 0 ? ' (baja)' : '' }}</option>
+          }
+        </select>
+      </div>
+
+      <div>
+        <label class="form-label mb-0 small" for="tipo-ejemplar">Tipos:</label>
+        <select id="tipo-ejemplar" class="form-select form-select-sm" style="max-width: 200px;"
+                [ngModel]="codtipo" (ngModelChange)="onCambioTipo($event)">
+          <option [ngValue]="0">Tipos ..</option>
+          @for (t of opciones()?.tipos ?? []; track t.codtipo) {
+            <option [ngValue]="t.codtipo">{{ t.nombre }}{{ t.estado === 0 ? ' (baja)' : '' }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="d-flex gap-3 pb-1 ms-auto">
+        @for (opcion of opcionesEstadoTexto; track opcion.valor) {
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="estadoTextoEjemplar"
+                   [id]="'ejtexto-estado-' + opcion.valor" [value]="opcion.valor"
+                   [ngModel]="estadoTexto" (ngModelChange)="onCambioEstadoTexto($event)">
+            <label class="form-check-label" [attr.for]="'ejtexto-estado-' + opcion.valor">{{ opcion.etiqueta }}</label>
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-sm table-hover align-middle text-center mb-2">
+        <thead class="table-light">
+          <tr>
+            <th>#</th>
+            <th class="text-start">Título</th>
+            <th>Área</th>
+            <th>Editorial</th>
+            <th>Tipos</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (textos(); as r) {
+            @for (t of r.contenido; track t.codt) {
+              <tr>
+                <td>
+                  <input class="form-check-input" type="radio" name="textoSeleccionado"
+                         [checked]="textoSeleccionado()?.codt === t.codt"
+                         (change)="onSeleccionar(t)">
+                </td>
+                <td class="text-start">{{ t.titulo }}</td>
+                <td>{{ t.area }}</td>
+                <td>{{ t.editorial }}</td>
+                <td>{{ t.tipos }}</td>
+                <td>
+                  <img [src]="t.estado === 1 ? iconos.estadoActivo : iconos.estadoBaja"
+                       [title]="t.estado === 1 ? 'Activo' : 'Baja'" class="icono" alt="Estado">
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6" class="text-muted py-3">No se encontraron textos</td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (textos(); as r) {
+      <app-paginador [pagina]="r.pagina" [totalPaginas]="r.totalPaginas" (cambio)="irAPaginaTextos($event)" />
+    }
+
+    <div class="text-center fw-bold mt-4 mb-1" style="letter-spacing: 0.3em;">.:: DETALLE DE EJEMPLARES ::.</div>
+    @if (textoSeleccionado(); as ts) {
+      <div class="text-center small text-muted mb-2">{{ ts.titulo }}</div>
+    }
+
+    <div class="d-flex align-items-center gap-3 mb-2">
+      @for (opcion of opcionesEstadoEjemplar; track opcion.valor) {
+        <div class="form-check">
+          <input class="form-check-input" type="radio" name="estadoEjemplar"
+                 [id]="'ejemplar-estado-' + opcion.valor" [value]="opcion.valor"
+                 [disabled]="!textoSeleccionado()"
+                 [ngModel]="estadoEjemplar" (ngModelChange)="onCambioEstadoEjemplar($event)">
+          <label class="form-check-label" [attr.for]="'ejemplar-estado-' + opcion.valor">{{ opcion.etiqueta }}</label>
+        </div>
+      }
+
+      <div class="ms-auto text-center">
+        <button type="button" class="btn btn-link p-0 border-0" title="Nuevo Ejemplar"
+                [disabled]="!textoSeleccionado()" (click)="onNuevo()">
+          <img [src]="iconos.nuevo" class="icono-grande" alt="Nuevo Ejemplar">
+        </button>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-sm table-hover align-middle text-center mb-2">
+        <thead class="table-light">
+          <tr>
+            <th>CodInv.</th>
+            <th>Disponible</th>
+            <th>Estado</th>
+            <th>M</th>
+            <th>B</th>
+            <th>H</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (ejemplares(); as r) {
+            @for (e of r.contenido; track e.codinv) {
+              <tr>
+                <td>{{ e.codinv }}</td>
+                <td>{{ e.disponible === 1 ? 'Sí' : 'No' }}</td>
+                <td>
+                  <img [src]="e.estado === 1 ? iconos.estadoActivo : iconos.estadoBaja"
+                       [title]="e.estado === 1 ? 'Activo' : 'Baja'" class="icono" alt="Estado">
+                </td>
+                <td>
+                  <button type="button" class="btn btn-link p-0 border-0" title="Modificar"
+                          (click)="onModificar(e)">
+                    <img [src]="iconos.modificar" class="icono" alt="Modificar">
+                  </button>
+                </td>
+                <td>
+                  @if (e.estado === 1) {
+                    <button type="button" class="btn btn-link p-0 border-0" title="Eliminar"
+                            (click)="onEliminar(e)">
+                      <img [src]="iconos.eliminar" class="icono" alt="Eliminar">
+                    </button>
+                  }
+                </td>
+                <td>
+                  @if (e.estado === 0) {
+                    <button type="button" class="btn btn-link p-0 border-0" title="Habilitar"
+                            (click)="onHabilitar(e)">
+                      <img [src]="iconos.habilitar" class="icono" alt="Habilitar">
+                    </button>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6" class="text-muted py-3">No se encontraron ejemplares</td>
+              </tr>
+            }
+          } @else {
+            <tr>
+              <td colspan="6" class="text-muted py-3">Seleccione un texto</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (ejemplares(); as r) {
+      <app-paginador [pagina]="r.pagina" [totalPaginas]="r.totalPaginas" (cambio)="irAPaginaEjemplares($event)" />
+    }
+    @if (formularioAbierto()) {
+
+  @if (textoSeleccionado(); as ts) {
+    <app-ejemplar-form [codt]="ts.codt" [ejemplar]="ejemplarEditando()"
+                   (cerrar)="cerrarFormulario()"
+                   (guardado)="alGuardar()" />
+  }
+}
+  </div>
+</div>

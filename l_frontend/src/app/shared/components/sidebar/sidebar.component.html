@@ -1,0 +1,24 @@
+<nav>
+  @for (menu of navegacion.menus(); track menu.codm) {
+    <button type="button"
+            class="btn btn-light w-100 text-start d-flex justify-content-between align-items-center mb-1"
+            (click)="alternarMenu(menu.codm)">
+      <span>{{ menu.nombre }}</span>
+      <span>{{ menuAbierto() === menu.codm ? '−' : '+' }}</span>
+    </button>
+
+    @if (menuAbierto() === menu.codm) {
+      <ul class="list-unstyled ms-3 mb-2">
+        @for (proceso of menu.procesos; track proceso.codp) {
+          <li>
+            <a class="proceso d-block py-1 text-decoration-none"
+               [routerLink]="proceso.enlace"
+               routerLinkActive="fw-bold text-primary">
+              {{ proceso.nombre }}
+            </a>
+          </li>
+        }
+      </ul>
+    }
+  }
+</nav>

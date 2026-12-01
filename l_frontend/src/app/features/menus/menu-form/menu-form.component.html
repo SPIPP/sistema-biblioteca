@@ -1,0 +1,33 @@
+<div class="modal d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title">
+          {{ esModificacion() ? 'Modificar Dato del Menú ..' : 'Adicionar Nuevo Menú ..' }}
+        </h5>
+        <button type="button" class="btn-close" (click)="cerrar.emit()"></button>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="onGuardar()" autocomplete="off">
+        <div class="modal-body">
+          <div class="row align-items-center">
+            <label class="col-4 col-form-label" for="nombre-menu">Nombre del Menú:</label>
+            <div class="col-8">
+              <input id="nombre-menu" type="text" class="form-control form-control-sm"
+                     maxlength="40" formControlName="nombre">
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-primary" [disabled]="guardando()">
+            {{ esModificacion() ? 'Modificar' : 'Guardar' }}
+          </button>
+          <button type="button" class="btn btn-secondary" (click)="cerrar.emit()">Cancelar</button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+</div>

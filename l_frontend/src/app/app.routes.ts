@@ -4,7 +4,7 @@ import { EnConstruccionComponent } from './shared/components/en-construccion/en-
 import { authGuard } from './core/guards/auth.guard';
 
 // Procesos que todavía no tienen su pantalla real (se van quitando de esta lista)
-const ENLACES_PENDIENTES = ['rol', 'men'];
+const ENLACES_PENDIENTES: string []= [];
 
 export const routes: Routes = [
   {
@@ -49,8 +49,16 @@ export const routes: Routes = [
   loadChildren: () => import('./features/devoluciones/devoluciones.routes').then(m => m.DEVOLUCIONES_ROUTES)
 },
 {
-  path: 'usu',
+  path: 'anu',
   loadChildren: () => import('./features/anulaciones/anulaciones.routes').then(m => m.ANULACIONES_ROUTES)
+},
+{
+  path: 'rol',
+  loadChildren: () => import('./features/roles/roles.routes').then(m => m.ROLES_ROUTES)
+},
+{
+  path: 'men',
+  loadChildren: () => import('./features/menus/menus.routes').then(m => m.MENUS_ROUTES)
 },
       ...ENLACES_PENDIENTES.map(path => ({ path, component: EnConstruccionComponent }))
     ]

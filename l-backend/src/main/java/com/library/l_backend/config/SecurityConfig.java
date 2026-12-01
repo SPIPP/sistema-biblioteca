@@ -58,7 +58,9 @@ public class SecurityConfig {
                         .requestMatchers("/api/ejemplares/**").access(requiereProceso(permisoService, "/eje"))
                         .requestMatchers("/api/prestamos/**").access(requiereProceso(permisoService, "/pre"))
                         .requestMatchers("/api/devoluciones/**").access(requiereProceso(permisoService, "/dev"))
-                        .requestMatchers("/api/anulaciones/**").access(requiereProceso(permisoService, "/usu"))
+                        .requestMatchers("/api/anulaciones/**").access(requiereProceso(permisoService, "/anu"))
+                        .requestMatchers("/api/roles/**").access(requiereProceso(permisoService, "/rol"))
+                        .requestMatchers("/api/menus/**").access(requiereProceso(permisoService, "/men"))
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);

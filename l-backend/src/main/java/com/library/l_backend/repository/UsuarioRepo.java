@@ -1,6 +1,9 @@
 package com.library.l_backend.repository;
 
 import com.library.l_backend.model.Usuario;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.Optional;
 import java.util.Collection;
@@ -29,4 +32,15 @@ public interface UsuarioRepo extends JpaRepository<Usuario, String> {
             """)
     long contarAccesoAProceso(@Param("login") String login, @Param("enlace") String enlace);
     boolean existsByLoginIgnoreCase(String login);
+    // El orden va dentro de la consulta (el Pageable llega sin Sort)
+    @EntityGraph(attributePaths = "persona")
+    @Query("""
+        select u from Usuario u
+        join u.persona pe
+        where u.estado = 1
+          and (lower(concat(pe.nombre, ' ', coalesce(pe.ap, ''), ' ', coalesce(pe.am, ''))) like :patron
+            or lower(concat(coalesce(pe.ap, ''), ' ', coalesce(pe.am, ''), ' ', pe.nombre)) like :patron)
+        order by pe.nombre, pe.ap, pe.am
+        """)
+    Page<Usuario> buscarParaAsignacion(@Param("patron") String patron, Pageable pageable);
 }

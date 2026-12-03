@@ -60,6 +60,21 @@ export const routes: Routes = [
   path: 'men',
   loadChildren: () => import('./features/menus/menus.routes').then(m => m.MENUS_ROUTES)
 },
+{
+  path: 'apm',
+  loadChildren: () => import('./features/asignacion-procesos/asignacion-procesos.routes')
+    .then(m => m.ASIGNACION_PROCESOS_ROUTES)
+},
+{
+  path: 'amr',
+  loadChildren: () => import('./features/asignacion-menus/asignacion-menus.routes')
+    .then(m => m.ASIGNACION_MENUS_ROUTES)
+},
+{
+  path: 'aru',
+  loadChildren: () => import('./features/asignacion-roles/asignacion-roles.routes')
+    .then(m => m.ASIGNACION_ROLES_ROUTES)
+},
       ...ENLACES_PENDIENTES.map(path => ({ path, component: EnConstruccionComponent }))
     ]
   }

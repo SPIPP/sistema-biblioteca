@@ -19,4 +19,19 @@ public interface RolRepo extends JpaRepository<Rol, Integer> {
     boolean existsByNombreIgnoreCase(String nombre);
     // Para modificar: ¿hay OTRO rol con ese nombre? (el propio no cuenta)
     boolean existsByNombreIgnoreCaseAndCodrNot(String nombre, Integer codr);
+    // modo: 0 = todos, 1 = asignados al usuario, 2 = no asignados al usuario
+    @Query("""
+        select r from Rol r
+        where r.estado = 1
+          and lower(r.nombre) like :patron
+          and (:modo = 0
+               or (:modo = 1 and exists (
+                       select 1 from Usuario u join u.roles x where u.login = :login and x.codr = r.codr))
+               or (:modo = 2 and not exists (
+                       select 1 from Usuario u join u.roles x where u.login = :login and x.codr = r.codr)))
+        """)
+    Page<Rol> buscarParaAsignacion(@Param("patron") String patron,
+                                   @Param("login") String login,
+                                   @Param("modo") int modo,
+                                   Pageable pageable);
 }

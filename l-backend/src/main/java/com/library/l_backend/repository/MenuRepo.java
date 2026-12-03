@@ -20,4 +20,19 @@ public interface MenuRepo extends JpaRepository<Menu, Integer> {
 
     // Para modificar: ¿hay OTRO menú con ese nombre? (el propio no cuenta)
     boolean existsByNombreIgnoreCaseAndCodmNot(String nombre, Integer codm);
+    // modo: 0 = todos, 1 = asignados al rol, 2 = no asignados al rol
+    @Query("""
+        select m from Menu m
+        where m.estado = 1
+          and lower(m.nombre) like :patron
+          and (:modo = 0
+               or (:modo = 1 and exists (
+                       select 1 from Rol r join r.menus x where r.codr = :codr and x.codm = m.codm))
+               or (:modo = 2 and not exists (
+                       select 1 from Rol r join r.menus x where r.codr = :codr and x.codm = m.codm)))
+        """)
+    Page<Menu> buscarParaAsignacion(@Param("patron") String patron,
+                                    @Param("codr") int codr,
+                                    @Param("modo") int modo,
+                                    Pageable pageable);
 }

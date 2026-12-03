@@ -28,4 +28,25 @@ public interface TextoRepo extends JpaRepository<Texto, Integer> {
                        @Param("coda") int coda,
                        @Param("codtipo") int codtipo,
                        Pageable pageable);
+    // Ejemplares digitales: textos activos que tienen documento (tipotex.docum)
+    @EntityGraph(attributePaths = {"area", "editorial"})
+    @Query("""
+        select t from Texto t
+        where t.estado = 1
+          and exists (select 1 from t.tipos td where td.docum is not null)
+          and lower(t.titulo) like :titulo
+          and (:code = 0 or t.editorial.code = :code)
+          and (:coda = 0 or t.area.coda = :coda)
+          and (:codtipo = 0 or exists (select 1 from t.tipos tp where tp.codtipo = :codtipo))
+          and (:conAutor = 0 or exists (select 1 from t.autores a
+                 where lower(concat(a.nombre, ' ', coalesce(a.ap, ''), ' ', coalesce(a.am, ''))) like :autor
+                    or lower(concat(coalesce(a.ap, ''), ' ', coalesce(a.am, ''), ' ', a.nombre)) like :autor))
+        """)
+    Page<Texto> buscarDigitales(@Param("titulo") String titulo,
+                                @Param("conAutor") int conAutor,
+                                @Param("autor") String autor,
+                                @Param("code") int code,
+                                @Param("coda") int coda,
+                                @Param("codtipo") int codtipo,
+                                Pageable pageable);
 }

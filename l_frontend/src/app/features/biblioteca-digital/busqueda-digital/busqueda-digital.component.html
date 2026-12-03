@@ -1,0 +1,90 @@
+<div class="mx-auto" style="max-width: 760px;">
+
+  <fieldset class="border rounded p-3 mb-4">
+    <legend class="float-none w-auto px-2 fs-6">Buscar Ejemplares por :</legend>
+
+    <div class="mb-2">
+      <label class="form-label mb-0 small" for="bd-titulo">Título:</label>
+      <input id="bd-titulo" type="text" class="form-control form-control-sm"
+             placeholder="Escriba y presione Enter"
+             [(ngModel)]="titulo" (keyup.enter)="buscar()">
+    </div>
+
+    <div class="mb-2">
+      <label class="form-label mb-0 small" for="bd-autor">Autor:</label>
+      <input id="bd-autor" type="text" class="form-control form-control-sm"
+             placeholder="Escriba y presione Enter"
+             [(ngModel)]="autor" (keyup.enter)="buscar()">
+    </div>
+
+    <div class="mb-2">
+      <label class="form-label mb-0 small" for="bd-area">Areas:</label>
+      <select id="bd-area" class="form-select form-select-sm"
+              [ngModel]="coda" (ngModelChange)="onCambioArea($event)">
+        <option [ngValue]="0">Seleccionar una Área ..</option>
+        @for (a of opciones()?.areas ?? []; track a.coda) {
+          <option [ngValue]="a.coda">{{ a.nombre }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="mb-2">
+      <label class="form-label mb-0 small" for="bd-editorial">Editoriales:</label>
+      <select id="bd-editorial" class="form-select form-select-sm"
+              [ngModel]="code" (ngModelChange)="onCambioEditorial($event)">
+        <option [ngValue]="0">Seleccionar una Editorial ..</option>
+        @for (e of opciones()?.editoriales ?? []; track e.code) {
+          <option [ngValue]="e.code">{{ e.nombre }}</option>
+        }
+      </select>
+    </div>
+
+    <div>
+      <label class="form-label mb-0 small" for="bd-tipo">Tipos:</label>
+      <select id="bd-tipo" class="form-select form-select-sm"
+              [ngModel]="codtipo" (ngModelChange)="onCambioTipo($event)">
+        <option [ngValue]="0">Seleccionar un Tipo ..</option>
+        @for (t of opciones()?.tipos ?? []; track t.codtipo) {
+          <option [ngValue]="t.codtipo">{{ t.nombre }}</option>
+        }
+      </select>
+    </div>
+  </fieldset>
+
+  <fieldset class="border rounded p-3">
+    <legend class="float-none w-auto px-2 fs-6">Resultados de Busqueda:</legend>
+
+    @if (resultado(); as r) {
+      <div class="small mb-2">Cantidades encontradas: {{ r.totalElementos }}</div>
+
+      <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle mb-2">
+          <thead class="table-light">
+            <tr>
+              <th class="text-center" style="width: 60px;">#</th>
+              <th class="text-center">EJEMPLARES ENCONTRADOS</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (e of r.contenido; track e.codt; let i = $index) {
+              <tr>
+                <td class="text-center fw-bold">{{ r.pagina * r.tamanoPagina + i + 1 }}</td>
+                <td>
+                  <a [routerLink]="['/ejemplar', e.codt]" class="fw-semibold text-decoration-none">{{ e.titulo }}</a>
+                  <div class="small text-muted">{{ lineaDetalle(e) }}</div>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="2" class="text-muted text-center py-3">No se encontraron ejemplares</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <app-paginador [pagina]="r.pagina" [totalPaginas]="r.totalPaginas" (cambio)="irAPagina($event)" />
+    }
+  </fieldset>
+
+</div>

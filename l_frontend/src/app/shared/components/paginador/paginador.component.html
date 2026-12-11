@@ -1,0 +1,19 @@
+@if (totalPaginas() > 1) {
+  <nav>
+    <ul class="pagination pagination-sm justify-content-center mb-0">
+      <li class="page-item" [class.disabled]="pagina() === 0">
+        <button type="button" class="page-link" [disabled]="pagina() === 0"
+                (click)="cambio.emit(pagina() - 1)">&laquo;</button>
+      </li>
+      @for (n of paginas(); track n) {
+        <li class="page-item" [class.active]="n === pagina()">
+          <button type="button" class="page-link" (click)="cambio.emit(n)">{{ n + 1 }}</button>
+        </li>
+      }
+      <li class="page-item" [class.disabled]="pagina() >= totalPaginas() - 1">
+        <button type="button" class="page-link" [disabled]="pagina() >= totalPaginas() - 1"
+                (click)="cambio.emit(pagina() + 1)">&raquo;</button>
+      </li>
+    </ul>
+  </nav>
+}

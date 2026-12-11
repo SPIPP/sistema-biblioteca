@@ -1,0 +1,131 @@
+<div class="card">
+  <div class="card-header fw-semibold">Gestión de Personal</div>
+  <div class="card-body">
+
+    <div class="d-flex flex-wrap align-items-end gap-3 mb-3">
+      <div>
+        <label class="form-label mb-0 small" for="filtro">Filtro:</label>
+        <input id="filtro" type="text" class="form-control form-control-sm"
+               placeholder="Nombre o apellidos"
+               [(ngModel)]="filtro" (keyup.enter)="buscar()">
+      </div>
+
+      <div>
+        <label class="form-label mb-0 small" for="tipo">Tipo Personal:</label>
+        <select id="tipo" class="form-select form-select-sm"
+                [ngModel]="tipo" (ngModelChange)="onCambioTipo($event)">
+          <option value="">Todos</option>
+          <option value="A">Administrativo</option>
+          <option value="P">Público</option>
+        </select>
+      </div>
+
+      <div class="d-flex gap-3 pb-1">
+        @for (opcion of opcionesEstado; track opcion.valor) {
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="estadoFiltro"
+                   [id]="'estado-' + opcion.valor" [value]="opcion.valor"
+                   [ngModel]="estadoFiltro" (ngModelChange)="onCambioEstado($event)">
+            <label class="form-check-label" [attr.for]="'estado-' + opcion.valor">{{ opcion.etiqueta }}</label>
+          </div>
+        }
+      </div>
+
+      <div class="ms-auto text-center">
+        <button type="button" class="btn btn-link p-0 border-0" title="Nuevo Personal"
+        (click)="onNuevo()">
+          <img [src]="iconos.nuevo" class="icono-grande" alt="Nuevo Personal">
+        </button>
+        <div class="small">Nuevo Personal</div>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-sm table-hover align-middle text-center mb-2">
+        <thead class="table-light">
+          <tr>
+            <th>N°</th>
+            <th>Foto</th>
+            <th class="text-start">Apellidos y Nombres</th>
+            <th>Estado</th>
+            <th>M</th>
+            <th>B</th>
+            <th>H</th>
+            <th>V</th>
+            <th>K</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (resultado(); as r) {
+            @for (p of r.contenido; track p.codper; let i = $index) {
+              <tr>
+                <td class="text-muted">{{ r.pagina * r.tamanoPagina + i + 1 }}</td>
+                <td><img [src]="urlFoto(p.foto)" class="foto" alt="Foto" (error)="alFallarFoto($event)"></td>
+                <td class="text-start">{{ p.apellidosNombres }}</td>
+                <td>
+                  <img [src]="p.estado === 1 ? iconos.estadoActivo : iconos.estadoBaja"
+                       [title]="p.estado === 1 ? 'Activo' : 'Baja'" class="icono" alt="Estado">
+                </td>
+                <td>
+                  <button type="button" class="btn btn-link p-0 border-0" title="Modificar"
+                  (click)="onModificar(p)">
+                    <img [src]="iconos.modificar" class="icono" alt="Modificar">
+                  </button>
+                </td>
+                <td>
+                  @if (p.estado === 1) {
+                    <button type="button" class="btn btn-link p-0 border-0" title="Eliminar"
+                            (click)="onEliminar(p)">
+                      <img [src]="iconos.eliminar" class="icono" alt="Eliminar">
+                    </button>
+                  }
+                </td>
+                <td>
+                  @if (p.estado === 0) {
+                    <button type="button" class="btn btn-link p-0 border-0" title="Habilitar"
+                            (click)="onHabilitar(p)">
+                      <img [src]="iconos.habilitar" class="icono" alt="Habilitar">
+                    </button>
+                  }
+                </td>
+                <td>
+                  <button type="button" class="btn btn-link p-0 border-0" title="Ver / Imprimir"
+                          (click)="onVer(p)">
+                    <img [src]="iconos.ver" class="icono" alt="Ver">
+                  </button>
+                </td>
+                <td>
+                  <button type="button" class="btn btn-link p-0 border-0"
+                          [title]="p.tieneAcceso ? 'Modificar clave de acceso' : 'Asignar clave de acceso'"
+                          (click)="onAcceso(p)">
+                    <img [src]="p.tieneAcceso ? iconos.claveSi : iconos.claveNo" class="icono" alt="Clave de acceso">
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="9" class="text-muted py-3">No se encontraron personas</td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+        @if (resultado(); as r) {
+      <app-paginador [pagina]="r.pagina" [totalPaginas]="r.totalPaginas" (cambio)="irAPagina($event)" />
+    }
+
+  </div>
+</div>
+@if (formularioAbierto()) {
+  <app-personal-form [codper]="codperEditando()"
+                     (cerrar)="cerrarFormulario()"
+                     (guardado)="alGuardar()" />
+}
+@if (codperAcceso(); as codper) {
+  <app-acceso-form [codper]="codper"
+                   (cerrar)="cerrarAcceso()"
+                   (guardado)="alGuardarAcceso()" />
+}
+

@@ -1,0 +1,144 @@
+<div class="card">
+  <div class="card-header fw-semibold">Gestión de Textos</div>
+  <div class="card-body">
+
+    <div class="d-flex flex-wrap align-items-end gap-3 mb-3">
+      <div>
+        <label class="form-label mb-0 small" for="filtro-texto">Filtro:</label>
+        <input id="filtro-texto" type="text" class="form-control form-control-sm"
+               placeholder="Título o autor + Enter"
+               [(ngModel)]="filtro" (keyup.enter)="buscar()">
+      </div>
+
+      <div>
+        <label class="form-label mb-0 small" for="filtro-editorial-texto">Editorial:</label>
+        <select id="filtro-editorial-texto" class="form-select form-select-sm" style="max-width: 200px;"
+                [ngModel]="code" (ngModelChange)="onCambioEditorial($event)">
+          <option [ngValue]="0">Editoriales..</option>
+          @for (e of opciones()?.editoriales ?? []; track e.code) {
+            <option [ngValue]="e.code">{{ e.nombre }}{{ e.estado === 0 ? ' (baja)' : '' }}</option>
+          }
+        </select>
+      </div>
+
+      <div>
+        <label class="form-label mb-0 small" for="filtro-area-texto">Área:</label>
+        <select id="filtro-area-texto" class="form-select form-select-sm" style="max-width: 200px;"
+                [ngModel]="coda" (ngModelChange)="onCambioArea($event)">
+          <option [ngValue]="0">Áreas ..</option>
+          @for (a of opciones()?.areas ?? []; track a.coda) {
+            <option [ngValue]="a.coda">{{ a.nombre }}{{ a.estado === 0 ? ' (baja)' : '' }}</option>
+          }
+        </select>
+      </div>
+
+      <div>
+        <label class="form-label mb-0 small" for="filtro-tipo-texto">Tipo:</label>
+        <select id="filtro-tipo-texto" class="form-select form-select-sm" style="max-width: 200px;"
+                [ngModel]="codtipo" (ngModelChange)="onCambioTipo($event)">
+          <option [ngValue]="0">Tipos ..</option>
+          @for (t of opciones()?.tipos ?? []; track t.codtipo) {
+            <option [ngValue]="t.codtipo">{{ t.nombre }}{{ t.estado === 0 ? ' (baja)' : '' }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="d-flex gap-3 pb-1">
+        @for (opcion of opcionesEstado; track opcion.valor) {
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="estadoFiltroTexto"
+                   [id]="'texto-estado-' + opcion.valor" [value]="opcion.valor"
+                   [ngModel]="estadoFiltro" (ngModelChange)="onCambioEstado($event)">
+            <label class="form-check-label" [attr.for]="'texto-estado-' + opcion.valor">{{ opcion.etiqueta }}</label>
+          </div>
+        }
+      </div>
+
+      <div class="ms-auto text-center">
+        <button type="button" class="btn btn-link p-0 border-0" title="Nuevo Texto" (click)="onNuevo()">
+          <img [src]="iconos.nuevo" class="icono-grande" alt="Nuevo Texto">
+        </button>
+        <div class="small">Nuevo Texto</div>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-sm table-hover align-middle text-center mb-2">
+        <thead class="table-light">
+          <tr>
+            <th>N°</th>
+            <th class="text-start">Título</th>
+            <th>Área</th>
+            <th>Editorial</th>
+            <th>Tipos</th>
+            <th>Estado</th>
+            <th>M</th>
+            <th>B</th>
+            <th>H</th>
+            <th>V</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (resultado(); as r) {
+            @for (t of r.contenido; track t.codt; let i = $index) {
+              <tr>
+                <td class="text-muted">{{ r.pagina * r.tamanoPagina + i + 1 }}</td>
+                <td class="text-start">{{ t.titulo }}</td>
+                <td>{{ t.area }}</td>
+                <td>{{ t.editorial }}</td>
+                <td>{{ t.tipos }}</td>
+                <td>
+                  <img [src]="t.estado === 1 ? iconos.estadoActivo : iconos.estadoBaja"
+                       [title]="t.estado === 1 ? 'Activo' : 'Baja'" class="icono" alt="Estado">
+                </td>
+                <td>
+                  <button type="button" class="btn btn-link p-0 border-0" title="Modificar"
+                          (click)="onModificar(t)">
+                    <img [src]="iconos.modificar" class="icono" alt="Modificar">
+                  </button>
+                </td>
+                <td>
+                  @if (t.estado === 1) {
+                    <button type="button" class="btn btn-link p-0 border-0" title="Eliminar"
+                            (click)="onEliminar(t)">
+                      <img [src]="iconos.eliminar" class="icono" alt="Eliminar">
+                    </button>
+                  }
+                </td>
+                <td>
+                  @if (t.estado === 0) {
+                    <button type="button" class="btn btn-link p-0 border-0" title="Habilitar"
+                            (click)="onHabilitar(t)">
+                      <img [src]="iconos.habilitar" class="icono" alt="Habilitar">
+                    </button>
+                  }
+                </td>
+                <td>
+                  <button type="button" class="btn btn-link p-0 border-0" title="Ver / Imprimir"
+                          (click)="onVer(t)">
+                    <img [src]="iconos.ver" class="icono" alt="Ver">
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="10" class="text-muted py-3">No se encontraron textos</td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (resultado(); as r) {
+      <app-paginador [pagina]="r.pagina" [totalPaginas]="r.totalPaginas" (cambio)="irAPagina($event)" />
+    }
+@if (formularioAbierto()) {
+  @if (opciones(); as o) {
+    <app-texto-form [codt]="codtEditando()" [opciones]="o"
+                    (cerrar)="cerrarFormulario()"
+                    (guardado)="alGuardar()" />
+  }
+}
+  </div>
+</div>

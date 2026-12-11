@@ -1,0 +1,17 @@
+@if (confirmService.solicitud(); as solicitud) {
+  <div class="modal d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5); z-index: 1070;">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-body text-center py-4">
+          <p class="fs-5 fw-semibold mb-4">{{ solicitud.mensaje }}</p>
+          <div class="d-flex justify-content-center gap-3">
+            <button type="button" class="btn btn-primary px-4"
+                    (click)="confirmService.responder(true)">Aceptar</button>
+            <button type="button" class="btn btn-secondary px-4"
+                    (click)="confirmService.responder(false)">Cancelar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+}

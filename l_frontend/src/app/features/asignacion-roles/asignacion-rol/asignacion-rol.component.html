@@ -1,0 +1,121 @@
+<div class="card">
+  <div class="card-header fw-semibold">Asignación Roles a Usuario</div>
+  <div class="card-body">
+    <div class="row g-4">
+
+      <!-- Lista de Usuarios -->
+      <div class="col-lg-6">
+        <h4 class="text-center fw-bold mb-3">Lista de Usuarios</h4>
+
+        <div class="mb-3">
+          <label class="form-label mb-0 small" for="filtro-asig-usuario">Filtro:</label>
+          <input id="filtro-asig-usuario" type="text" class="form-control form-control-sm" style="max-width: 220px;"
+                 placeholder="Nombre o apellido + Enter"
+                 [(ngModel)]="filtroUsuario" (keyup.enter)="buscarUsuarios()">
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-sm table-hover align-middle mb-2">
+            <thead class="table-light">
+              <tr>
+                <th class="text-center" style="width: 60px;">#</th>
+                <th class="text-center">LISTA DE USUARIOS</th>
+              </tr>
+            </thead>
+            <tbody>
+              @if (usuarios(); as r) {
+                @for (u of r.contenido; track u.login) {
+                  <tr>
+                    <td class="text-center">
+                      <input class="form-check-input" type="radio" name="usuarioSeleccionado"
+                             [checked]="usuarioSeleccionado()?.login === u.login"
+                             (change)="onSeleccionarUsuario(u)">
+                    </td>
+                    <td>{{ u.nombre }}</td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="2" class="text-muted text-center py-3">No se encontraron usuarios</td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+
+        @if (usuarios(); as r) {
+          <app-paginador [pagina]="r.pagina" [totalPaginas]="r.totalPaginas" (cambio)="irAPaginaUsuarios($event)" />
+        }
+      </div>
+
+      <!-- Lista de Roles -->
+      <div class="col-lg-6">
+        <h4 class="text-center fw-bold mb-3">Lista de Roles</h4>
+
+        <div class="d-flex flex-wrap align-items-end gap-3 mb-3">
+          <div>
+            <label class="form-label mb-0 small" for="filtro-asig-rol-usuario">Filtro:</label>
+            <input id="filtro-asig-rol-usuario" type="text" class="form-control form-control-sm"
+                   placeholder="Nombre del rol + Enter"
+                   [disabled]="!usuarioSeleccionado()"
+                   [(ngModel)]="filtroRol" (keyup.enter)="buscarRoles()">
+          </div>
+
+          <div class="d-flex flex-wrap gap-3 pb-1">
+            @for (opcion of opcionesAsignacion; track opcion.valor) {
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="asignacionRol"
+                       [id]="'asigr-' + opcion.valor" [value]="opcion.valor"
+                       [disabled]="!usuarioSeleccionado()"
+                       [ngModel]="asignacion" (ngModelChange)="onCambioAsignacion($event)">
+                <label class="form-check-label" [attr.for]="'asigr-' + opcion.valor">{{ opcion.etiqueta }}</label>
+              </div>
+            }
+          </div>
+        </div>
+
+        @if (usuarioSeleccionado(); as us) {
+          <div class="small text-muted mb-2">Usuario seleccionado: {{ us.nombre }}</div>
+        }
+
+        <div class="table-responsive">
+          <table class="table table-sm table-hover align-middle mb-2">
+            <thead class="table-light">
+              <tr>
+                <th class="text-center" style="width: 60px;">#</th>
+                <th class="text-center">LISTA DE ROLES</th>
+              </tr>
+            </thead>
+            <tbody>
+              @if (roles(); as r) {
+                @for (rol of r.contenido; track rol.codr) {
+                  <tr>
+                    <td class="text-center">
+                      <input class="form-check-input" type="checkbox"
+                             [checked]="rol.asignado" [disabled]="guardando()"
+                             (change)="onMarcar(rol, $event)">
+                    </td>
+                    <td>{{ rol.nombre }}</td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="2" class="text-muted text-center py-3">No se encontraron roles</td>
+                  </tr>
+                }
+              } @else {
+                <tr>
+                  <td colspan="2" class="text-muted text-center py-3">Seleccione un usuario</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        @if (roles(); as r) {
+          <app-paginador [pagina]="r.pagina" [totalPaginas]="r.totalPaginas" (cambio)="irAPaginaRoles($event)" />
+        }
+      </div>
+
+    </div>
+  </div>
+</div>

@@ -1,0 +1,148 @@
+<div class="card">
+  <div class="card-header fw-semibold">Gestión Préstamos</div>
+  <div class="card-body">
+
+    <div class="d-flex flex-wrap align-items-end gap-3 mb-3">
+      <div>
+        <label class="form-label mb-0 small" for="fecha-desde">Fecha Inicio:</label>
+        <input id="fecha-desde" type="date" class="form-control form-control-sm"
+               [ngModel]="desde" (ngModelChange)="onCambioFecha('desde', $event)">
+      </div>
+
+      <div>
+        <label class="form-label mb-0 small" for="fecha-hasta">Fecha Fin:</label>
+        <input id="fecha-hasta" type="date" class="form-control form-control-sm"
+               [ngModel]="hasta" (ngModelChange)="onCambioFecha('hasta', $event)">
+      </div>
+
+      <div>
+        <label class="form-label mb-0 small" for="estudiante-filtro">Estudiante:</label>
+        <input id="estudiante-filtro" type="text" class="form-control form-control-sm"
+               placeholder="Nombre o apellido + Enter"
+               [(ngModel)]="estudiante" (keyup.enter)="buscar()">
+      </div>
+
+      <div class="ms-auto d-flex flex-column align-items-end gap-2">
+        <div class="text-center">
+          <button type="button" class="btn btn-link p-0 border-0" title="Nuevo Préstamo" (click)="onNuevo()">
+            <img [src]="iconos.nuevo" class="icono-grande" alt="Nuevo Préstamo">
+          </button>
+          <div class="small">Nuevo Préstamo</div>
+        </div>
+
+        <div class="d-flex gap-3">
+          @for (opcion of opcionesEstado; track opcion.valor) {
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="estadoPrestamo"
+                     [id]="'prestamo-estado-' + opcion.valor" [value]="opcion.valor"
+                     [ngModel]="estado" (ngModelChange)="onCambioEstado($event)">
+              <label class="form-check-label" [attr.for]="'prestamo-estado-' + opcion.valor">{{ opcion.etiqueta }}</label>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-sm table-hover align-middle text-center mb-2">
+        <thead class="table-light">
+          <tr>
+            <th>#</th>
+            <th>CodPres.</th>
+            <th>Fecha</th>
+            <th class="text-start">Estudiante</th>
+            <th>F. Inicio</th>
+            <th>F. Fin</th>
+            <th>Tipo Pres.</th>
+            <th>Estado</th>
+            <th>B</th>
+            <th>V</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (prestamos(); as r) {
+            @for (p of r.contenido; track p.codp) {
+              <tr>
+                <td>
+                  <input class="form-check-input" type="radio" name="prestamoSeleccionado"
+                         [checked]="prestamoSeleccionado()?.codp === p.codp"
+                         (change)="onSeleccionar(p)">
+                </td>
+                <td>{{ p.codp }}</td>
+                <td>{{ p.fecha | date: 'dd/MM/yyyy' }}</td>
+                <td class="text-start">{{ p.estudiante }}</td>
+                <td>{{ p.fini | date: 'dd/MM/yyyy' }}</td>
+                <td>{{ p.ffin | date: 'dd/MM/yyyy' }}</td>
+                <td>{{ tiposPrestamo[p.tipopres] ?? p.tipopres }}</td>
+                <td>
+                  <img [src]="p.estado === 1 ? iconos.estadoActivo : iconos.estadoBaja"
+                       [title]="p.estado === 1 ? 'Activo' : 'Baja'" class="icono" alt="Estado">
+                </td>
+                <td>
+                  @if (p.estado === 1) {
+                    <button type="button" class="btn btn-link p-0 border-0" title="Eliminar"
+                            (click)="onEliminar(p)">
+                      <img [src]="iconos.eliminar" class="icono" alt="Eliminar">
+                    </button>
+                  }
+                </td>
+                <td>
+                  <button type="button" class="btn btn-link p-0 border-0" title="Ver comprobante"
+                          (click)="onVerComprobante(p)">
+                    <img [src]="iconos.comprobante" class="icono" alt="Comprobante">
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="10" class="text-muted py-3">No se encontraron préstamos</td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (prestamos(); as r) {
+      <app-paginador [pagina]="r.pagina" [totalPaginas]="r.totalPaginas" (cambio)="irAPagina($event)" />
+    }
+
+    <div class="fw-bold mt-4 mb-2" style="letter-spacing: 0.3em;">DETALLE DE PRESTAMO:</div>
+
+    <div class="table-responsive" style="max-width: 640px;">
+      <table class="table table-sm align-middle text-center mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Cod.Inv.</th>
+            <th class="text-start">Título Ejemplar</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (d of detalle(); track d.codinv) {
+            <tr>
+              <td>{{ d.codinv }}</td>
+              <td class="text-start">{{ d.titulo }}</td>
+              <td>
+                <img [src]="d.estado === 1 ? iconos.prestado : iconos.devuelto"
+                     [title]="d.estado === 1 ? 'Prestado' : 'Devuelto'" class="icono" alt="Estado del ejemplar">
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="3" class="text-muted py-3">
+                {{ prestamoSeleccionado() ? 'El préstamo no tiene ejemplares' : 'Seleccione un préstamo' }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      @if (comprobanteCodp(); as codp) {
+  <app-prestamo-comprobante [codp]="codp" (cerrar)="cerrarComprobante()" />
+}
+@if (formularioAbierto()) {
+  <app-prestamo-form (cerrar)="cerrarFormulario()" (guardado)="alGuardar()" />
+}
+    </div>
+  </div>
+</div>

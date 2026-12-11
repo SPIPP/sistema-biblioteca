@@ -1,0 +1,64 @@
+@if (texto(); as t) {
+  <div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <span class="fw-semibold">Datos del Texto</span>
+      <div class="d-flex gap-2 no-imprimir">
+        <button type="button" class="btn btn-primary btn-sm" (click)="imprimir()">Imprimir</button>
+        <a class="btn btn-secondary btn-sm" routerLink="/tex">Volver</a>
+      </div>
+    </div>
+
+    <div class="card-body">
+      <dl class="row mb-0">
+        <dt class="col-sm-3">Título:</dt>
+        <dd class="col-sm-9">{{ t.titulo }}</dd>
+
+        <dt class="col-sm-3">Autores:</dt>
+        <dd class="col-sm-9">
+          @for (autor of t.autores; track autor.coda) {
+            <div>{{ autor.apellidosNombres }}</div>
+          } @empty {
+            Sin autores registrados
+          }
+        </dd>
+
+        <dt class="col-sm-3">ISBN:</dt>
+        <dd class="col-sm-9">{{ t.isbn ?? '—' }}</dd>
+
+        <dt class="col-sm-3">Edición:</dt>
+        <dd class="col-sm-9">{{ t.edicion ?? '—' }}</dd>
+
+        <dt class="col-sm-3">Fecha de publicación:</dt>
+        <dd class="col-sm-9">{{ t.fechapub ? (t.fechapub | date: 'dd/MM/yyyy') : '—' }}</dd>
+
+        <dt class="col-sm-3">Área:</dt>
+        <dd class="col-sm-9">{{ t.area }}</dd>
+
+        <dt class="col-sm-3">Editorial:</dt>
+        <dd class="col-sm-9">{{ t.editorial }}</dd>
+
+        <dt class="col-sm-3">Tipo:</dt>
+        <dd class="col-sm-9">{{ t.tipo ?? '—' }}</dd>
+
+        @if (t.conDocumento) {
+          <dt class="col-sm-3">Documento digital:</dt>
+          <dd class="col-sm-9">
+            @if (t.documento) {
+              Disponible
+              <button type="button" class="btn btn-outline-primary btn-sm ms-2 no-imprimir"
+                      (click)="descargarDocumento(t)">Descargar documento</button>
+            } @else {
+              Sin documento
+            }
+          </dd>
+        }
+
+        <dt class="col-sm-3">Estado:</dt>
+        <dd class="col-sm-9">{{ t.estado === 1 ? 'Activo' : 'Dado de baja' }}</dd>
+
+        <dt class="col-sm-3">Resumen:</dt>
+        <dd class="col-sm-9" style="white-space: pre-line;">{{ t.resumen ?? '—' }}</dd>
+      </dl>
+    </div>
+  </div>
+}

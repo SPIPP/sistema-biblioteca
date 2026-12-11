@@ -1,0 +1,19 @@
+<div class="mx-auto" style="max-width: 900px;">
+
+  <a routerLink="/" class="d-inline-block mb-2 text-decoration-none">&laquo; Volver a la búsqueda</a>
+
+  <fieldset class="border rounded p-3">
+    <legend class="float-none w-auto px-2 fs-6">Vista Ejemplar:</legend>
+
+    @if (url(); as src) {
+    <iframe [src]="src" title="Vista del ejemplar" class="w-100 border-0"
+      style="height: 75vh; min-height: 420px;"></iframe>
+    <a [href]="src" target="_blank" rel="noopener" class="d-inline-block mt-2 small">Abrir en una pestaña nueva</a>
+    } @else if (cargando()) {
+    <div class="text-center text-muted py-5">Cargando ejemplar...</div>
+    } @else {
+    <div class="text-center text-muted py-5">No se pudo cargar el ejemplar</div>
+    }
+  </fieldset>
+
+</div>

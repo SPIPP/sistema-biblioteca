@@ -1,0 +1,21 @@
+<app-header></app-header>
+<app-toast />
+<app-confirm-modal />
+
+<div class="d-flex">
+  @if (authService.estaAutenticado()) {
+    <aside class="sidebar border-end bg-white p-2" [class.sidebar-oculto]="!navegacion.sidebarVisible()">
+      <button type="button" class="btn-close d-block d-md-none ms-auto mb-2"
+              aria-label="Cerrar el menú" (click)="navegacion.ocultarSidebar()"></button>
+      <app-sidebar />
+    </aside>
+
+    @if (navegacion.sidebarVisible()) {
+      <div class="sidebar-fondo" (click)="navegacion.ocultarSidebar()"></div>
+    }
+  }
+
+  <main class="flex-grow-1 p-3">
+    <router-outlet></router-outlet>
+  </main>
+</div>

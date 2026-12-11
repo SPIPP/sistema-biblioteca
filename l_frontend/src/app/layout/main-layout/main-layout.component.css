@@ -1,0 +1,41 @@
+.sidebar {
+  width: 220px;
+  flex: 0 0 220px;
+  min-height: calc(100vh - 56px);
+}
+
+.sidebar-oculto {
+  display: none;
+}
+
+.sidebar-fondo {
+  display: none;
+}
+
+/* Una tabla ancha hace scroll dentro de su contenedor y no estira la página */
+main {
+  min-width: 0;
+}
+
+/* Pantallas pequeñas: el menú pasa a ser una capa sobre el contenido */
+@media (max-width: 767.98px) {
+  .sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1045;
+    max-width: 85vw;
+    min-height: 0;
+    overflow-y: auto;
+    box-shadow: 0 0 1rem rgba(0, 0, 0, 0.25);
+  }
+
+  .sidebar-fondo {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1040;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+}

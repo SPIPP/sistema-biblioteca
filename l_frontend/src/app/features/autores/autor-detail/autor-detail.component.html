@@ -1,0 +1,30 @@
+@if (autor(); as a) {
+  <div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <span class="fw-semibold">Datos del Autor</span>
+      <div class="d-flex gap-2 no-imprimir">
+        <button type="button" class="btn btn-primary btn-sm" (click)="imprimir()">Imprimir</button>
+        <a class="btn btn-secondary btn-sm" routerLink="/aut">Volver</a>
+      </div>
+    </div>
+
+    <div class="card-body">
+      <dl class="row mb-0">
+        <dt class="col-sm-3">Nombre:</dt>
+        <dd class="col-sm-9">{{ a.nombre }}</dd>
+
+        <dt class="col-sm-3">Ap. Paterno:</dt>
+        <dd class="col-sm-9">{{ a.ap ?? '—' }}</dd>
+
+        <dt class="col-sm-3">Ap. Materno:</dt>
+        <dd class="col-sm-9">{{ a.am ?? '—' }}</dd>
+
+        <dt class="col-sm-3">Género:</dt>
+        <dd class="col-sm-9">{{ etiquetaGenero(a.genero) }}</dd>
+
+        <dt class="col-sm-3">Estado:</dt>
+        <dd class="col-sm-9">{{ a.estado === 1 ? 'Activo' : 'Dado de baja' }}</dd>
+      </dl>
+    </div>
+  </div>
+}

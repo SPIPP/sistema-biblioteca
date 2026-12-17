@@ -47,7 +47,7 @@
             @for (a of r.contenido; track a.coda; let i = $index) {
               <tr>
                 <td class="text-muted">{{ r.pagina * r.tamanoPagina + i + 1 }}</td>
-                <td class="text-start">{{ a.apellidosNombres }}</td>
+                <td class="text-start">{{ a.apellidosNombres }} ({{ a.coda }})</td>
                 <td>
                   <img [src]="a.estado === 1 ? iconos.estadoActivo : iconos.estadoBaja"
                        [title]="a.estado === 1 ? 'Activo' : 'Baja'" class="icono" alt="Estado">

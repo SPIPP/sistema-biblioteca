@@ -1,0 +1,13 @@
+admin
+admin123
+
+biblio
+biblio123
+
+Rogelio Marcos Albornoz Chuquimia
+public
+roge123
+
+Persona1 Apellido01 Prueba
+usuarioone
+per123

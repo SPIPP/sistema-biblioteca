@@ -86,7 +86,7 @@ public class AutorServiceImpl implements IAutorService {
 
     private Autor buscar(Integer coda) {
         return autorRepo.findById(coda)
-                .orElseThrow(() -> new ResourceNotFoundException("El autor no existe123"));
+                .orElseThrow(() -> new ResourceNotFoundException("El autor no existe"));
     }
 
     /** Copia al entity los campos editables (nunca el estado). */

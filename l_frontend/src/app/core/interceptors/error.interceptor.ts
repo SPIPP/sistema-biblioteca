@@ -27,7 +27,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
           if (error.status === 401) {
             authService.cerrarSesionLocal();
           }
-
+          
           return throwError(() => error);
         })
       );

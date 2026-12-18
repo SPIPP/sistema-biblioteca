@@ -1,6 +1,8 @@
+David Edmundo Callapa Canchi
 admin
 admin123
 
+Carlos Rojas Vega
 biblio
 biblio123
 
@@ -11,3 +13,11 @@ roge123
 Persona1 Apellido01 Prueba
 usuarioone
 per123
+
+Carolina Alpaza Mercedez
+caroAM
+caro123
+
+Enrique Ampuero Solorzano
+enAS
+enri123

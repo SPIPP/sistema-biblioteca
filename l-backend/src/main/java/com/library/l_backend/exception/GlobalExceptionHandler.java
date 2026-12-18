@@ -41,7 +41,7 @@ public class GlobalExceptionHandler {
     // Usuario inexistente o contraseña incorrecta (Spring no distingue cuál, a propósito)
     @ExceptionHandler(BadCredentialsException.class)
     public ResponseEntity<ErrorResponseDTO> handleBadCredentials(BadCredentialsException ex) {
-        return build(HttpStatus.UNAUTHORIZED, "Usuario o contraseña incorrectos");
+        return build(HttpStatus.UNAUTHORIZED, "Usuario o contraseña incorrectos123");
     }
 
     // Usuario con estado 0 (anulado)
@@ -94,7 +94,7 @@ public class GlobalExceptionHandler {
     // Falta el token, es inválido o expiró
     @ExceptionHandler(AuthenticationException.class)
     public ResponseEntity<ErrorResponseDTO> handleAuthentication(AuthenticationException ex) {
-        return build(HttpStatus.UNAUTHORIZED, "Debe iniciar sesión para acceder a este recurso");
+        return build(HttpStatus.UNAUTHORIZED, "Debe iniciar sesión para acceder a este recurso123456");
     }
 
     // Reglas de negocio violadas (por ejemplo, cédula repetida)
